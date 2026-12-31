@@ -1,59 +1,53 @@
-# ANN Hyperparameter Optimisation using the Taguchi Method
+# Bio-inspired optimisation of an ANN for credit card default
 
-A project that trains an Artificial Neural Network (ANN) on the **UCI Default of Credit Card Clients** dataset and systematically tunes its hyperparameters using **Taguchi orthogonal arrays**. The Taguchi method reduces the number of required experiments while still identifying near-optimal hyperparameter combinations, making the search far more efficient than a brute-force grid search.
+Code for the MIT (Big Data Science) dissertation *Bio-inspired Approach to Optimization of an Artificial Neural Network for Credit Card Default*, Mzoxolo Mbini, University of Pretoria.
 
----
+An ANN predicts which clients will default next month. Its baseline is designed with the Taguchi method and compared with four bio-inspired versions:
 
-## Project Structure
+| Method | Chapter | What is optimised |
+|---|---|---|
+| ANN | 6 | 11 settings, with a Taguchi L48 design; trained by backpropagation |
+| PSO-ANN | 7 | the weights, with particle swarm optimisation |
+| GE-ANN | 8 | 6 settings, with grammatical evolution; trained by backpropagation |
+| DE-ANN | 9 | the weights, with differential evolution |
+| PSO-DE-ANN | 10 | the weights, with a hybrid of both |
 
-```
-ann-optimisation/
-├── ann-base.ipynb                                              # Baseline ANN model (no tuning)
-├── ann-hyperparameter-tuning.ipynb                            # Hyperparameter tuning experiments
-├── 1.0 Artificial Neural Network - Hyperparameter Tuning      # Taguchi mapping applied to ANN
-│       V6 Taguchi Mapping.ipynb
-├── Consolidate and Average.ipynb                              # Aggregates results across all runs
-│
-├── UCI_Credit_Card.csv                                        # Dataset (UCI Credit Card default)
-├── training-data.xlsx                                         # Pre-processed training data
-├── experiment-data.xlsx                                       # Supplementary experiment data
-├── ANN Taguchi Results.xlsx                                   # Summary of Taguchi experiment results
-│
-├── logs/                                                      # Per-experiment training logs (log0.csv – log47.csv)
-├── Taguchi results/                                           # Saved Taguchi output artefacts
-│
-└── requirements.txt                                           # Python dependencies
-```
+C4.5 and a random forest are the reference methods.
 
----
+> **Status.** The original code of everything except the ANN is no longer available. `ann_opt` is a reimplementation from the text, and its results don't reproduce the figures of the dissertation. See [`docs/dissertation.md`](docs/dissertation.md).
 
-## Requirements
+## Results
 
-Install all dependencies with:
+UCI Taiwan data, 6,000 held-out clients, mean of 25 seeds. Predicting "no default" for everyone gives 77.88%.
+
+| Method | Accuracy (%) | F1 (%) | Sensitivity (%) | Kappa |
+|---|---|---|---|---|
+| ANN | 81.35 | 42.78 | 31.53 | 0.333 |
+| PSO-ANN | 80.17 | 37.62 | 27.13 | 0.279 |
+| GE-ANN | 81.58 | 45.35 | 34.62 | 0.356 |
+| DE-ANN | 75.27 | 20.68 | 16.58 | 0.099 |
+| PSO-DE-ANN | 80.39 | 39.05 | 28.48 | 0.293 |
+| C4.5 | 81.42 | 45.53 | 35.12 | 0.355 |
+| Random Forest | 81.46 | 45.70 | 35.27 | 0.357 |
+
+GE-ANN has the highest accuracy. The hybrid is better than PSO and DE alone, but worse than the ANN trained by backpropagation. All seven metrics, the training results and the tests are in [`docs/results.md`](docs/results.md).
+
+## Run
 
 ```bash
 pip install -r requirements.txt
+python -m pytest
+python -m ann_opt.run            # everything, about 35 minutes on two cores
+python -m ann_opt.run pso report # some steps
 ```
 
-Key libraries: TensorFlow / Keras, scikit-learn, pandas, NumPy, matplotlib, seaborn, scipy, joblib.
+## Layout
 
----
-
-## How to Run
-
-Run the notebooks **in the following order**:
-
-1. **`ann-base.ipynb`** — establishes a baseline ANN model on the UCI Credit Card dataset.
-2. **`ann-hyperparameter-tuning.ipynb`** — explores hyperparameter combinations using the Taguchi orthogonal array design.
-3. **`1.0 Artificial Neural Network - Hyperparameter Tuning V6 Taguchi Mapping.ipynb`** — maps the Taguchi factor levels to ANN hyperparameters and evaluates each configuration.
-4. **`Consolidate and Average.ipynb`** — collects the per-run logs from `logs/` and computes aggregate metrics to identify the optimal hyperparameter set.
-
----
-
-## Dataset
-
-**UCI Default of Credit Card Clients** (`UCI_Credit_Card.csv`)
-
-- 30 000 records of credit card clients in Taiwan.
-- Target variable: whether the client defaulted on payment in the following month.
-- Source: [UCI Machine Learning Repository](https://archive.ics.uci.edu/ml/datasets/default+of+credit+card+clients)
+```
+ann_opt/     the methods and the experiments
+data/        the UCI data
+docs/        results, and how the code relates to the dissertation
+original/    the notebooks, logs and models of 2022 (ANN only)
+results/     every run, the summaries and the convergence curves
+tests/
+```
