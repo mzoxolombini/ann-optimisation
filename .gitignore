@@ -1,0 +1,13 @@
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+*.nbi
+*.nbc
+.venv/
+# Bank data must never be committed
+data/*
+!data/UCI_Credit_Card.csv
+!data/README.md
+*.xls
+*.xlsx
+!original/taguchi/averages.xlsx
